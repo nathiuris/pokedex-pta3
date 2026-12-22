@@ -111,6 +111,13 @@
 .evolution-other summary,.evolution-rules summary{font-size:.86rem;cursor:pointer;font-weight:650}
 .evolution-other .evolution-list{margin-top:7px}
 .evolution-rules p{margin:7px 0}
+
+/* The move catalogue has only the name and type; don't use the Pokémon row's narrow ID and sprite tracks. */
+@media(max-width:990px){
+ #listing .moves-row{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+ #listing .moves-row .name{min-width:0}
+ #listing .moves-row .types{justify-self:end}
+}
 </style></head><body>
 <header class="top"><div class="wrap"><div class="mark" aria-hidden="true">3</div><div class="brand"><small>GUIA DE MESA · PTA3</small><h1>Pokédex - Pokémon Tabletop Adventures 3</h1></div><aside><span class="quiet data-label">Offline</span><button class="quiet about" type="button">Fontes</button></aside></div></header>
 <main class="wrap">
