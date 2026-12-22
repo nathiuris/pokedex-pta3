@@ -87,6 +87,15 @@
 .filters.pokemon-filters .filter{min-width:0}
 @media(max-width:1100px){.filters.pokemon-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:735px){.filters.pokemon-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters.pokemon-filters #reset{grid-column:1/-1}}
+
+/* Show a few more rows when the Pokémon list and the selected ficha sit side by side. */
+@media(min-width:736px){#filters.pokemon-filters + #catalogView .listing{max-height:calc(635px + clamp(155px,21vh,195px))}}
+/* Keep both notes in a single full-width, centered band, not a narrow left column. */
+.foot{width:100%;margin:25px 0 28px;padding:15px clamp(12px,2.2vw,28px);border-block:1px solid var(--line);background:#191d2c;text-align:center;line-height:1.6}
+.foot p{margin:0}
+.foot button{margin:2px 0 2px 6px;white-space:nowrap}
+.foot .unofficial-notice{max-width:none;margin:8px 0 0;padding:0;border-top:0;line-height:1.6}
+@media(max-width:735px){.foot{margin:18px 0 22px;padding:12px 10px}}
 </style></head><body>
 <header class="top"><div class="wrap"><div class="mark" aria-hidden="true">3</div><div class="brand"><small>GUIA DE MESA · PTA3</small><h1>Pokédex - Pokémon Tabletop Adventures 3</h1></div><aside><span class="quiet data-label">Offline</span><button class="quiet about" type="button">Fontes</button></aside></div></header>
 <main class="wrap">
