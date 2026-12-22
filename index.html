@@ -43,7 +43,22 @@
 .trait-rule{margin:6px 0 10px}
 .trait-base,.trait-legendary{border-top:1px solid var(--line);margin-top:13px;padding-top:7px}
 .trait-base .trait-items,.trait-legendary .trait-items{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:620px){.trait-grid,.trait-base .trait-items,.trait-legendary .trait-items{grid-template-columns:1fr;gap:7px}}</style></head><body>
+@media(max-width:620px){.trait-grid,.trait-base .trait-items,.trait-legendary .trait-items{grid-template-columns:1fr;gap:7px}}
+.defense-card-head{display:flex;align-items:start;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.defense-card-head h3,.defense-card-head .small,.defense-card .defense-footnote{margin:0}
+.defense-card-head h3{margin-bottom:3px}
+.defense-card-head .tagbutton{font-size:.8rem;min-height:36px}
+.defense-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px;list-style:none;margin:11px 0;padding:0}
+.defense-cell{display:grid;grid-template-rows:1fr 1fr;gap:3px;min-width:0;text-align:center}
+.defense-cell .type{display:grid;place-items:center;min-height:23px;font-size:.76rem;white-space:normal;overflow-wrap:anywhere}
+.defense-value{display:grid;place-items:center;min-height:25px;border:1px solid var(--line);background:var(--surface2);color:var(--dim);border-radius:5px;font-size:.75rem;font-weight:700;line-height:1.1;padding:3px}
+.defense-value.weak{border-color:#966750;background:#402c33;color:#ffc3a7}
+.defense-value.res{border-color:#497c70;background:#203d3c;color:var(--teal)}
+.defense-value.imm{border-color:#8974b1;background:#342a4d;color:#e0c9ff}
+.defense-variable{margin:10px 0 0}
+@media(max-width:735px){.defense-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:736px) and (max-width:1080px){.defense-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
 <header class="top"><div class="wrap"><div class="mark" aria-hidden="true">3</div><div class="brand"><small>GUIA DE MESA · PTA3</small><h1>Pokédex - Pokémon Tabletop Adventures 3</h1></div><aside><span class="quiet data-label">Offline</span><button class="quiet about" type="button">Fontes</button></aside></div></header>
 <main class="wrap">
 <div class="tabs" aria-label="Área de pesquisa"><button id="tabPokemon" aria-pressed="true" type="button">Pokémon</button><button id="tabMoves" aria-pressed="false" type="button">Golpes</button><button id="tabTypes" aria-pressed="false" type="button">Tipos</button></div>
@@ -359,7 +374,7 @@ function init(){
  $("listing").onclick=e=>{const b=e.target.closest("[data-id]"); if(b)pick(b.dataset.id,true);};
  $("detail").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.defense){defTypes=arr(pSel()?.types).map(n).filter(k=>typePT[k]).slice(0,2);setMode("chart");return;}
+  if(b.dataset.defense){defTypes=defendingTypes(pSel()).filter(fixedType).slice(0,2);setMode("chart");return;}
   if(b.dataset.tab){tab=b.dataset.tab;subset="all";mvSearch="";displayDetail();document.querySelector('[data-tab="'+tab+'"]')?.focus();}
   if(b.dataset.sub){subset=b.dataset.sub;displayDetail();document.querySelector('[data-sub="'+subset+'"]')?.focus();}
   if(b.dataset.mov&&mBy.has(b.dataset.mov)){setMode("moves",false);pick(b.dataset.mov,true);reveal();}
@@ -463,17 +478,45 @@ function traitPanel(p){
  return '<section class="block trait-panel"><h3>Skills e passivas</h3><p class="small trait-rule">Os bônus passivos permanentes de atributos já estão incluídos nas fichas do livro. Não os some novamente. '+source({book:"Player’s Handbook",page:125},true)+'</p><div class="trait-grid">'+gg+'</div>'+(baseSection?'<div class="trait-base">'+(p.formKind==="mega"?'<p class="small">A Mega Evolução acrescenta passivas temporárias às anteriores, salvo substituições explícitas. '+source({book:"Player’s Handbook 2",page:62},true)+'</p>':'')+baseSection+'</div>':'')+lg+'</section>';
 }
 
+
+// Every cell uses the same defending-type rule as the table in Tipos.
+const defenseOrder=["normal","fighting","flying","poison","ground","rock","bug","ghost","steel","fire","water","grass","electric","psychic","ice","dragon","dark","fairy"];
+const defenseScores={
+ "2":["+2 dados","Fraqueza dupla","weak"],
+ "1":["+1 dado","Fraqueza","weak"],
+ "0":["Normal","Sem ajuste","neutral"],
+ "-1":["−1 dado","Resistência","res"],
+ "-2":["−2 dados","Resistência dupla","res"],
+ "immune":["Imune","Sem dano","imm"]
+};
+const defendingTypes=p=>[...new Set(arr(p?.types).map(n).filter(Boolean))];
+const fixedType=t=>Object.hasOwn(typePT,t);
+function defensePanel(p){
+ const keys=defendingTypes(p), fixed=keys.filter(fixedType), missing=!fixed.length||keys.length!==fixed.length||fixed.length>2;
+ const rotom=p.id==="rotom-mechanical-possession";
+ const correct=missing?(rotom?"O segundo tipo do Rotom muda conforme o aparelho possuído. Escolhe o tipo do aparelho na calculadora.":"Esta ficha não tem uma combinação fixa de tipos. Seleciona os tipos em uso na calculadora."):"Tipos da ficha: "+fixed.map(t=>typePT[t]).join(" + ")+".";
+ const open='<button class="tagbutton" type="button" data-defense="1">'+(missing?"Escolher tipos na calculadora":"Abrir calculadora de tipos")+'</button>';
+ const head='<header class="defense-card-head"><div><h3 id="sheet-defense">Fraquezas, resistências e imunidades</h3><p class="small">'+E(correct)+'</p></div>'+open+'</header>';
+ if(missing)return '<section class="block defense-card" aria-labelledby="sheet-defense">'+head+'<p class="small defense-variable">O dano recebido depende da combinação escolhida.'+(rotom?" "+source(p.source,true):"")+'</p></section>';
+ const grid='<ul class="defense-grid" aria-label="Ajuste no dano recebido por tipo de ataque">'+defenseOrder.map(t=>{
+  const score=scoreType(t,fixed),[value,label,cl]=defenseScores[score];
+  return '<li class="defense-cell" data-attack-type="'+t+'" data-defense-score="'+score+'"><span class="type" style="--chip:'+E(color[t])+'">'+E(typePT[t])+'</span><span class="defense-value '+cl+'" title="'+E(label)+'">'+E(value)+'</span></li>';
+ }).join("")+'</ul>';
+ return '<section class="block defense-card" aria-labelledby="sheet-defense">'+head+grid+'<p class="small defense-footnote">Ajuste no número de dados de dano, sem aplicar passivas, condições ou mudanças de tipo durante o combate. Golpes de Efeito não usam a tabela. '+source([{book:"Player’s Handbook",page:118},{book:"Player’s Handbook",page:122}],true)+'</p></section>';
+}
+
 function summary(p){
  const s=p.baseStats||p.stats||{};
  const st=Object.entries(s).filter(([,v])=>typeof v==="number"||typeof v==="string");
  const ini=arr(p.initialMoveIds||p.startingMoves).map(mid).filter(v=>mBy.has(v));
  const props=profi(p);
  return '<div class="pair"><div><h3>Atributos</h3>'+(st.length?'<div class="facts">'+st.map(([k,v])=>'<p>'+E(labels[k]||k)+'<strong>'+E(v)+'</strong></p>').join("")+'</div>':'<p class="small">Consulte a ficha no livro.</p>')+(p.moveBonuses||p.proficiencyBonuses?'<p class="small"><strong>Bônus de precisão:</strong> '+Object.entries(p.moveBonuses||p.proficiencyBonuses).map(([k,v])=>E(({attack:'Ataque',special:'Ataque esp.','special-attack':'Ataque esp.',effect:'Efeito'})[k]||k)+' '+E(v)).join(' · ')+'</p>':'')+'</div><div><h3>Proficiências da ficha</h3>'+(props.length?props.map(v=>chip(v)).join(""):'<p class="small">Nenhuma proficiência específica indicada.</p>')+(p.proficiencyNote?'<p class="small">'+E(p.proficiencyNote)+'</p>':'')+(p.proficiencyUnresolved?.length?'<p class="small"><strong>Ver no livro:</strong> '+E(p.proficiencyUnresolved.join(" · "))+'</p>':'')+'<p class="small">A lista Any é tratada à parte quando aplicável.</p></div></div>'+
+ defensePanel(p)+
  '<section class="block"><h3>Golpes da ficha</h3><div class="forms">'+(ini.length?ini.map(id=>'<button class="tagbutton" type="button" data-mov="'+E(id)+'">'+E(mBy.get(id).name)+'</button>').join(""):'<p class="small">Não informados nesta entrada.</p>')+'</div></section>'+
  traitPanel(p)+
  (p.ruleNote?'<p class="callout">'+E(p.ruleNote)+'</p>':'')+
  (p.baseId&&pBy.has(p.baseId)?'<p><button class="tagbutton" type="button" data-pok="'+E(p.baseId)+'">Ver forma-base: '+E(pBy.get(p.baseId).name)+'</button></p>':'')+
- quickForms(p)+'<section class="block"><button class="tagbutton" type="button" data-defense="1">Ver fraquezas e resistências</button></section>' ;
+ quickForms(p);
 }
 function getMoveEffect(m){const a=m.effectInfo||{};if(a.status==="none")return "Sem efeito adicional indicado.";if(a.text)return a.text;return "Efeito não confirmado; consulte a página do livro.";}
 function effectPanel(m,compact=false){const a=m.effectInfo||{},text=getMoveEffect(m),s=a.source||m.source;
