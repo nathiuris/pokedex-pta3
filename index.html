@@ -118,6 +118,29 @@
  #listing .moves-row .name{min-width:0}
  #listing .moves-row .types{justify-self:end}
 }
+
+/* Full, always-visible evolutionary paths; split branches remain separate paths. */
+.evolution-path-list{gap:10px}
+.evolution-path-card{padding:12px 10px}
+.evolution-chain{display:flex;align-items:center;gap:6px;min-width:0}
+.evolution-stage{flex:1 1 0;min-width:0;display:grid;place-items:center;text-align:center}
+.evolution-stage .tagbutton,.evolution-stage .evolution-current{display:grid;place-items:center;max-width:100%;min-height:42px;min-width:0;padding:7px 8px;line-height:1.25;text-align:center;overflow-wrap:anywhere;white-space:normal;border-radius:8px}
+.evolution-stage .evolution-current{background:#423047;border:1px solid #ffc275;color:#ffe1a9;font-size:.86rem}
+.evolution-chain .evolution-base{border-color:#ffc275;color:#ffe1a9}
+.evolution-connector{flex:0 1 110px;min-width:55px;display:grid;justify-items:center;text-align:center;gap:2px;line-height:1.2;overflow-wrap:anywhere}
+.evolution-direction-right{font-size:1.2rem}.evolution-direction-down{display:none;font-size:1.2rem}
+.evolution-path-method{color:#ffe1a9;font-size:.79rem}
+.evolution-connector small{font-size:.69rem}
+.evolution-conditions{margin:10px 0 0;padding:8px 0 0 16px;border-top:1px solid var(--line);line-height:1.4}
+.evolution-conditions li+li{margin-top:4px}
+.evolution-base-note .tagbutton{font-size:.78rem;min-height:34px;vertical-align:middle}
+@media(max-width:490px){
+ .evolution-chain{flex-direction:column;align-items:stretch;gap:4px}
+ .evolution-stage,.evolution-connector{flex:none;min-width:0}
+ .evolution-stage .tagbutton,.evolution-stage .evolution-current{width:100%;min-height:38px}
+ .evolution-direction-right{display:none}.evolution-direction-down{display:inline}
+ .evolution-connector{grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:6px;padding:2px 0}
+}
 </style><style>.move-table{min-width:850px}.move-table th:nth-child(7),.move-table .effect-cell{min-width:185px}.move-table td:first-child{min-width:100px}.move-table th:nth-child(4),.move-table td.move-range{min-width:116px}.move-table td.move-range{overflow-wrap:normal}.move-table th:nth-child(3),.move-table td.move-category{white-space:nowrap}.move-table .learn-sort{display:inline-flex;align-items:center;gap:.28em;white-space:nowrap;background:none;border:0;padding:5px 0;color:inherit;font:inherit;text-align:left;cursor:pointer}.move-table .learn-sort:hover,.move-table th[aria-sort] .learn-sort{color:var(--text,#fff)}.learn-sort:focus-visible{outline:2px solid currentColor;outline-offset:2px}.learn-sort .sort-mark{font-size:.75em;opacity:.7}.move-table th[aria-sort] .sort-mark{opacity:1}</style>
 </head><body>
 <header class="top"><div class="wrap"><div class="mark" aria-hidden="true">3</div><div class="brand"><small>GUIA DE MESA · PTA3</small><h1>Pokédex - Pokémon Tabletop Adventures 3</h1></div><aside><span class="quiet data-label">Offline</span><button class="quiet about" type="button">Fontes</button></aside></div></header>
@@ -682,32 +705,52 @@ for(const edge of arr(d.evolutionMethods)){
   evolutionIndex.get(id).push(edge);
  }
 }
-function showEvolutionNode(id,current){
+function showEvolutionNode(id,current,highlightBase=null){
  const mon=pBy.get(id); if(!mon)return "";
- return id===current?'<span class="evolution-current">'+E(mon.name)+'</span>':'<button class="tagbutton" type="button" data-pok="'+E(id)+'">'+E(mon.name)+'</button>';
+ return id===current?'<span class="evolution-current" aria-current="true">'+E(mon.name)+'</span>':'<button class="tagbutton'+(id===highlightBase?' evolution-base':'')+'" type="button" data-pok="'+E(id)+'"'+(id===highlightBase?' title="Forma-base desta ficha"':'')+'>'+E(mon.name)+'</button>';
 }
-function evolutionRows(es,p){
- return '<ul class="evolution-list">'+es.map(e=>'<li class="evolution-card" data-evolution-from="'+E(e.from)+'" data-evolution-to="'+E(e.to)+'">'+
-  '<div class="evolution-route">'+showEvolutionNode(e.from,p.id)+'<span class="evolution-arrow" aria-label="evolui para">→</span>'+showEvolutionNode(e.to,p.id)+'</div>'+
-  '<p class="evolution-method"><strong>'+E(e.method)+'</strong>'+(e.source?'<small>'+source(e.source,true)+'</small>':"")+'</p>'+
-  (e.details?.length?'<p class="small evolution-explanation">'+E(e.details.join(" "))+'</p>':"")+'</li>').join("")+'</ul>';
+function evolutionPaths(id){
+ // Each connected family uses only the documented directed evolution edges.
+ // Do not conflate similar names, national Dex IDs, or regional/special forms.
+ const ids=new Set([id]),pool=new Set(),pending=[id];
+ for(let i=0;i<pending.length;i++)for(const edge of evolutionIndex.get(pending[i])||[]){
+  if(!pBy.has(edge.from)||!pBy.has(edge.to))continue;
+  pool.add(edge);for(const q of [edge.from,edge.to])if(!ids.has(q)){ids.add(q);pending.push(q);}
+ }
+ if(!pool.size)return [];
+ const incoming=new Set(),outgoing=new Map();
+ for(const edge of pool){incoming.add(edge.to);if(!outgoing.has(edge.from))outgoing.set(edge.from,[]);outgoing.get(edge.from).push(edge);}
+ const compareNodes=(a,b)=>orderDex(pBy.get(a),pBy.get(b))||a.localeCompare(b);
+ for(const edges of outgoing.values())edges.sort((a,b)=>compareNodes(a.to,b.to));
+ const roots=[...ids].filter(q=>!incoming.has(q)).sort(compareNodes),paths=[];
+ function traverse(q,path,visited){
+  const options=(outgoing.get(q)||[]).filter(e=>!visited.has(e.to));
+  if(!options.length){if(path.length)paths.push(path);return;}
+  for(const edge of options)traverse(edge.to,[...path,edge],new Set([...visited,edge.to]));
+ }
+ for(const root of roots)traverse(root,[],new Set([root]));
+ return paths;
+}
+function evolutionPathsHtml(paths,p,highlightBase=null){
+ return '<ul class="evolution-list evolution-path-list">'+paths.map(edges=>{
+  const first=edges[0];
+  const node=id=>'<div class="evolution-stage">'+showEvolutionNode(id,p.id,highlightBase)+'</div>';
+  const connectors=edges.map(e=>'<div class="evolution-connector" data-evolution-from="'+E(e.from)+'" data-evolution-to="'+E(e.to)+'">'+
+   '<span class="evolution-arrow" aria-label="evolui para"><span class="evolution-direction-right" aria-hidden="true">→</span><span class="evolution-direction-down" aria-hidden="true">↓</span></span>'+
+   '<strong class="evolution-path-method">'+E(e.method)+'</strong>'+(e.source?'<small>'+source(e.source,true)+'</small>':"")+'</div>'+node(e.to)).join("");
+  const conditions=edges.filter(e=>e.details?.length);
+  return '<li class="evolution-card evolution-path-card"><div class="evolution-chain" data-stages="'+(edges.length+1)+'">'+node(first.from)+connectors+'</div>'+
+   (conditions.length?'<ul class="evolution-conditions">'+conditions.map(e=>'<li class="small"><strong>'+E(pBy.get(e.from).name)+' → '+E(pBy.get(e.to).name)+':</strong> '+E(e.details.join(" "))+'</li>').join("")+'</ul>':"")+'</li>';
+ }).join("")+'</ul>';
 }
 function evolutionPanel(p){
- const entries=evolutionIndex.get(p.id)||[],base=p.baseId&&pBy.get(p.baseId);
- if(!entries.length)return '<section class="block evolution-panel"><h4>Evolução</h4><p class="small">'+
-  (base&&/mega|gigantamax/i.test(p.formKind||"")?'Esta ficha é uma transformação temporária, não uma etapa evolutiva. '+showEvolutionNode(base.id,p.id):
-   'O livro não indica um caminho evolutivo próprio nesta ficha.')+'</p></section>';
- const order=(a,b)=>orderDex(pBy.get(a.from),pBy.get(b.from))||orderDex(pBy.get(a.to),pBy.get(b.to));
- const ids=new Set([p.id]),pool=new Set(),pending=[p.id];
- for(let i=0;i<pending.length;i++)for(const edge of evolutionIndex.get(pending[i])||[]){
-  pool.add(edge);for(const id of [edge.from,edge.to])if(!ids.has(id)){ids.add(id);pending.push(id);}
- }
- const incoming=entries.filter(e=>e.to===p.id).sort(order), out=entries.filter(e=>e.from===p.id).sort(order);
- const extra=[...pool].filter(e=>!entries.includes(e)).sort(order);
- const heads=(text,data)=>data.length?'<h5>'+text+'</h5>'+evolutionRows(data,p):'';
+ const temporary=/^(mega|gigantamax)$/i.test(p.formKind||"");
+ const base=temporary?getBase(p):null;
+ const paths=evolutionPaths(base?.id||p.id);
+ const note=base?'<p class="small evolution-base-note">Esta ficha é uma transformação temporária, não uma etapa evolutiva. '+(paths.length?'A linha abaixo é da forma-base: ':'Forma-base: ')+showEvolutionNode(base.id,p.id,base.id)+'.</p>':"";
+ if(!paths.length)return '<section class="block evolution-panel"><h4>Evolução</h4>'+note+'<p class="small">'+(base?'O livro não indica um caminho evolutivo próprio para a forma-base.':'O livro não indica um caminho evolutivo próprio nesta ficha.')+'</p></section>';
  const hint='<details class="evolution-rules"><summary>Como funciona a evolução no PTA3</summary><p class="small"><strong>Natural:</strong> o Pokémon evolui quando se sente pronto. Treino, batalhas e bom tratamento podem melhorar a lealdade e incentivar a evolução; a regra geral não impõe nível nem pontuação fixa de lealdade.</p><p class="small"><strong>Pedra:</strong> basta o contato físico. A pedra é consumida no processo. Quando o diagrama traz um horário ou uma condição, o requisito vale para aquele caminho. '+source([{book:"Player’s Handbook",page:106},{book:"Player’s Handbook",page:112}],true)+'</p></details>';
- return '<section class="block evolution-panel"><h4>Evolução</h4>'+heads("Evolui de",incoming)+heads("Pode evoluir para",out)+
-  (extra.length?'<details class="evolution-other"><summary>Outras etapas desta linha</summary>'+evolutionRows(extra,p)+'</details>':"")+hint+'</section>';
+ return '<section class="block evolution-panel"><h4>Evolução</h4>'+note+'<h5>Linha evolutiva completa</h5>'+evolutionPathsHtml(paths,p,base?.id||null)+hint+'</section>';
 }
 function eggGroupInfo(p){
  const direct=p.eggGroup||p.biology?.eggGroup;
