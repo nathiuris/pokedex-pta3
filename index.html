@@ -141,11 +141,25 @@
  .evolution-direction-right{display:none}.evolution-direction-down{display:inline}
  .evolution-connector{grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:6px;padding:2px 0}
 }
+
+/* 2d1025 egg-group father generator */
+.egg-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin:16px 0 7px}
+.egg-controls select{width:100%;min-height:40px}.egg-context{margin:5px 0 13px}.egg-warning{color:#ffd1a8}
+.egg-results{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0;padding:0}
+.egg-result{min-width:0;display:flex;flex-direction:column;gap:9px;padding:13px;border:1px solid var(--line);border-radius:10px;background:#22273a}
+.egg-result .egg-roll-label{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;margin:0}
+.egg-result .egg-roll-value{font-weight:800;color:#ffe1a9;font:750 1.3rem var(--mono)}
+.egg-result header{display:flex;align-items:center;gap:10px;min-width:0}
+.egg-result header>div:last-child{min-width:0}.egg-result h3{margin:4px 0;font-size:1.05rem;overflow-wrap:anywhere}
+.egg-result p{margin:0;line-height:1.4}.egg-result .egg-open{align-self:flex-start;margin-top:auto;min-height:38px}
+.egg-result .egg-change{color:#ffe1a9;font-size:.8rem}.egg-result .egg-match{color:var(--teal)}
+@media(max-width:670px){.egg-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.egg-controls .encounter-roll{grid-column:1/-1}}
+@media(max-width:430px){.egg-controls,.egg-results{grid-template-columns:1fr}.egg-controls select{font-size:16px}}
 </style><style>.move-table{min-width:850px}.move-table th:nth-child(7),.move-table .effect-cell{min-width:185px}.move-table td:first-child{min-width:100px}.move-table th:nth-child(4),.move-table td.move-range{min-width:116px}.move-table td.move-range{overflow-wrap:normal}.move-table th:nth-child(3),.move-table td.move-category{white-space:nowrap}.move-table .learn-sort{display:inline-flex;align-items:center;gap:.28em;white-space:nowrap;background:none;border:0;padding:5px 0;color:inherit;font:inherit;text-align:left;cursor:pointer}.move-table .learn-sort:hover,.move-table th[aria-sort] .learn-sort{color:var(--text,#fff)}.learn-sort:focus-visible{outline:2px solid currentColor;outline-offset:2px}.learn-sort .sort-mark{font-size:.75em;opacity:.7}.move-table th[aria-sort] .sort-mark{opacity:1}</style>
 </head><body>
 <header class="top"><div class="wrap"><div class="mark" aria-hidden="true">3</div><div class="brand"><small>GUIA DE MESA · PTA3</small><h1>Pokédex - Pokémon Tabletop Adventures 3</h1></div><aside><span class="quiet data-label">Offline</span><button class="quiet about" type="button">Fontes</button></aside></div></header>
 <main class="wrap">
-<div class="tabs" aria-label="Área de pesquisa"><button id="tabPokemon" aria-pressed="true" type="button">Pokémon</button><button id="tabMoves" aria-pressed="false" type="button">Golpes</button><button id="tabTypes" aria-pressed="false" type="button">Tipos</button><button id="tabEncounter" aria-pressed="false" type="button">Encontros</button></div>
+<div class="tabs" aria-label="Área de pesquisa"><button id="tabPokemon" aria-pressed="true" type="button">Pokémon</button><button id="tabMoves" aria-pressed="false" type="button">Golpes</button><button id="tabTypes" aria-pressed="false" type="button">Tipos</button><button id="tabEncounter" aria-pressed="false" type="button">Encontros</button><button id="tabEggGroups" aria-pressed="false" type="button">Egg Groups</button></div>
 <div class="filters" id="filters">
 <div class="filter"><label for="q" id="qlabel">Buscar Pokémon</label><input id="q" type="search" placeholder="Ex.: Bulbasaur" autocomplete="off"></div>
 <div class="filter"><label for="type">Tipo</label><select id="type"><option value="">Todos os tipos</option></select></div>
@@ -174,6 +188,22 @@
  <p class="small"><strong>Se faltar uma opção.</strong> A Pokédex tenta usar fichas diferentes e preencher os estágios pedidos antes de buscar o estágio mais próximo no mesmo habitat. Se a distância empatar, usa o estágio mais baixo. Só repete Pokémon quando acabam as opções diferentes.</p></details>
  <div class="encounter-summary" aria-live="polite"><h3 id="encounterResultTitle">Resultado do encontro</h3><p class="small" id="encounterResultNote">Nenhum encontro sorteado ainda.</p></div>
  <ul id="encounterResults" class="encounter-results" aria-label="Pokémon sorteados"></ul>
+</section>
+
+<section id="eggView" class="panel encounter-view egg-view" aria-labelledby="eggTitle" hidden>
+ <header><p class="kicker">Gerador da mesa · PTA3</p><h2 id="eggTitle" tabindex="-1">Calculadora de Egg Groups</h2>
+ <p class="small">Sorteie duas possibilidades de pai para um Pokémon, de acordo com os Egg Groups das fichas do PTA3.</p></header>
+ <form id="eggForm" class="egg-controls">
+  <div class="filter"><label for="eggGroupOne">Egg Group 1</label><select id="eggGroupOne"></select></div>
+  <div class="filter"><label for="eggGroupTwo">Egg Group 2 (opcional)</label><select id="eggGroupTwo"></select></div>
+  <button type="submit" class="encounter-roll">Rolar 2d1025</button>
+ </form>
+ <p id="eggContext" class="small egg-context" aria-live="polite"></p>
+ <details class="encounter-rules"><summary>Como a calculadora funciona</summary>
+ <p class="small">Rola dois dados de 1 a 1025, de forma independente. Para cada resultado, procura o mesmo número da Pokédex Nacional, ou o número mais próximo (acima ou abaixo) que tenha pelo menos um dos grupos selecionados. Se empatar, escolhe o número maior. O mesmo Pokémon pode sair duas vezes.</p>
+ <p class="small">Usa apenas os Egg Groups documentados nas fichas do PTA3: não inclui os sem grupo informado ou <em>No Eggs</em>, nem formas temporárias. Cada número nacional conta uma vez, preferindo a forma-base quando compatível. Ditto não está entre os grupos selecionáveis desta calculadora.</p></details>
+ <div class="encounter-summary" aria-live="polite"><h3 id="eggResultTitle">Possibilidades de pai</h3><p id="eggResultNote" class="small">Nenhum resultado sorteado ainda.</p></div>
+ <ul id="eggResults" class="egg-results" aria-label="Pokémon possíveis sorteados"></ul>
 </section>
 <section id="typeView" class="panel chart-panel" aria-labelledby="typeTitle" hidden></section><footer class="foot"><p class="unofficial-notice"><strong>Projeto de fãs, sem fins comerciais.</strong> Feito para consulta na nossa mesa de Pokémon Tabletop Adventures 3. Não é um produto oficial nem tem afiliação com The Pokémon Company, Nintendo, Creatures ou GAME FREAK. Pokémon, seus personagens, marcas e imagens pertencem aos respectivos titulares. <span class="credit">Fonte dos sprites: <a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">PokéAPI Sprites</a>.</span></p></footer>
 </main>
@@ -308,7 +338,7 @@ for(const p of ps){
  movesBy.set(p.id,[...list.values()].sort((a,b)=>+!a.method.has("initial")-+!b.method.has("initial")||+!a.method.has("signature")-+!b.method.has("signature")||mBy.get(a.id).name.localeCompare(mBy.get(b.id).name)));
 }
 const ch=location.hash.match(/^#(pokemon|golpe)\/(.*)$/);
-let mode=location.hash==="#encontros"?"encounters":location.hash.startsWith("#tipos")?"chart":ch?.[1]==="golpe"?"moves":"pokemon",pID=ch?.[1]==="pokemon"&&pBy.has(ch[2])?ch[2]:(ps.find(x=>n(x.name)==="bulbasaur")||ps[0])?.id,mID=ch?.[1]==="golpe"&&mBy.has(ch[2])?ch[2]:ms[0]?.id;
+let mode=location.hash==="#egg-groups"?"eggGroups":location.hash==="#encontros"?"encounters":location.hash.startsWith("#tipos")?"chart":ch?.[1]==="golpe"?"moves":"pokemon",pID=ch?.[1]==="pokemon"&&pBy.has(ch[2])?ch[2]:(ps.find(x=>n(x.name)==="bulbasaur")||ps[0])?.id,mID=ch?.[1]==="golpe"&&mBy.has(ch[2])?ch[2]:ms[0]?.id;
 let tab="ficha", subset="all", mvSearch="",page=0,size=72,list=[];
 const defaultSort={pokemon:"dex",moves:"book"};
 const sortChoice={...defaultSort};
@@ -608,15 +638,112 @@ function initEncounter(){
  encounterContext();
 }
 
+
+// Egg-group generator: only documented PTA3 biology and numbers, not videogame compatibility rules.
+const eggDexMax=1025;
+const eggGroupNames=["Monster","Human-Like","Water 1","Water 3","Bug","Mineral","Flying","Amorphous","Field","Water 2","Fairy","Grass","Dragon","No Eggs Discovered"];
+const eggGroupLabels=new Map(eggGroupNames.map(g=>[n(g),g]));
+const eggNoGroup=n("No Eggs Discovered");
+const eggTemporaryForms=new Set(["eiscue-no-ice","rotom-mechanical-possession","palafin-hero","wishiwashi-school-form","aegislash-sword"]);
+function eggGroupKeys(p){
+ const groups=arr(p.eggGroup||p.biology?.eggGroup).flatMap(g=>String(g).split("/")).map(n).filter(Boolean).map(g=>g==="no eggs"?eggNoGroup:g);
+ return [...new Set(groups)];
+}
+function eggSelectedKeys(values){
+ return [...new Set(arr(values).map(n).filter(g=>eggGroupLabels.has(g)))];
+}
+function eggCandidatePool(values,pokemon=ps){
+ const groups=eggSelectedKeys(values).filter(g=>g!==eggNoGroup);
+ if(!groups.length)return [];
+ const byDex=new Map();
+ // Prefer the canonical fiche (no regional qualifier / default form) at a shared National Dex number.
+ const baseRank=p=>Number(p.spriteId)===Number(p.dex)?0:!p.baseId&&!p.baseFrom&&!String(p.name).includes("(")?1:2;
+ const compare=(a,b)=>baseRank(a)-baseRank(b)||String(a.name).localeCompare(String(b.name),"pt-BR")||String(a.id).localeCompare(String(b.id));
+ for(const p of pokemon){
+  const dex=Number(p.dex);if(!Number.isInteger(dex)||dex<1||dex>eggDexMax||/^(mega|gigantamax|special)$/i.test(p.formKind||"")||eggTemporaryForms.has(p.id))continue;
+  const ownGroups=eggGroupKeys(p);
+  if(!ownGroups.length||ownGroups.includes(eggNoGroup))continue;
+  const matches=groups.filter(g=>ownGroups.includes(g));
+  if(!matches.length)continue;
+  const prev=byDex.get(dex);
+  if(!prev||compare(p,prev.mon)<0)byDex.set(dex,{dex,mon:p,groups:matches});
+ }
+ return [...byDex.values()].sort((a,b)=>a.dex-b.dex);
+}
+function eggResolveRoll(raw,pool){
+ if(!Number.isInteger(raw)||raw<1||raw>eggDexMax||!pool.length)return null;
+ let chosen=pool[0];
+ for(const candidate of pool){const dist=Math.abs(candidate.dex-raw),best=Math.abs(chosen.dex-raw);if(dist<best||(dist===best&&candidate.dex>chosen.dex))chosen=candidate;}
+ return {raw,...chosen,adjustment:chosen.dex-raw,distance:Math.abs(chosen.dex-raw)};
+}
+function rollEggParents(values,random=Math.random,pokemon=ps){
+ const groups=eggSelectedKeys(values),pool=eggCandidatePool(groups,pokemon);
+ if(!pool.length)return {groups,pool,entries:[]};
+ const entries=[0,1].map(()=>eggResolveRoll(1+Math.floor(random()*eggDexMax),pool));
+ return {groups,pool,entries};
+}
+const eggFmtDex=x=>"#"+String(x).padStart(3,"0");
+function eggGroupSelection(){return eggSelectedKeys([$("eggGroupOne").value,$("eggGroupTwo").value]);}
+function eggSelectionMessage(groups,pool){
+ const breedable=groups.filter(g=>g!==eggNoGroup),blocked=groups.includes(eggNoGroup);
+ if(!groups.length)return "Selecione pelo menos um Egg Group.";
+ if(blocked&&!breedable.length)return "No Eggs Discovered (No Eggs no PTA3): não é possível sortear um pai por esse grupo, pois não produz ovos.";
+ if(!pool.length)return "Nenhuma espécie com grupos compatíveis está documentada na base do PTA3."+(blocked?" No Eggs Discovered foi ignorado.":"");
+ return pool.length+" espécies compatíveis com "+breedable.map(g=>eggGroupLabels.get(g)).join(" ou ")+"."+(blocked?" No Eggs Discovered foi ignorado; apenas o grupo que permite reprodução entra no sorteio.":"");
+}
+function updateEggContext(reset=true){
+ const first=$("eggGroupOne"),second=$("eggGroupTwo");
+ // If both picks match, keep one; selecting the same group never adds extra weight.
+ if(first.value&&first.value===second.value)second.value="";
+ for(const opt of second.options)opt.disabled=!!first.value&&opt.value===first.value;
+ const groups=eggGroupSelection(),pool=eggCandidatePool(groups),hint=$("eggContext");
+ hint.textContent=eggSelectionMessage(groups,pool);
+ hint.classList.toggle("egg-warning",!pool.length||groups.includes(eggNoGroup));
+ if(reset){$("eggResults").innerHTML="";$("eggResultTitle").textContent="Possibilidades de pai";$("eggResultNote").textContent="Nenhum resultado sorteado ainda.";}
+}
+function showEggParents(){
+ const groups=eggGroupSelection(),{entries,pool}=rollEggParents(groups);
+ const title=$("eggResultTitle"),note=$("eggResultNote"),list=$("eggResults");
+ list.innerHTML="";
+ if(!entries.length){
+  title.textContent="Nenhum resultado sorteado";note.textContent=eggSelectionMessage(groups,pool);return;
+ }
+ title.textContent="Duas possibilidades de pai";
+ note.textContent="2d1025 · "+eggSelectionMessage(groups,pool)+(entries[0].dex===entries[1].dex?" Os dois dados resultaram na mesma espécie.":"");
+ list.innerHTML=entries.map((e,i)=>{
+  const adjustment=e.adjustment===0?"Correspondência exata":("Ajuste "+(e.adjustment>0?"+":"")+e.adjustment+" · "+(e.adjustment>0?"acima":"abaixo")+" · distância de "+e.distance+(e.distance===1?" número":" números"));
+  return '<li class="egg-result" data-egg-dex="'+e.dex+'" data-egg-raw="'+e.raw+'" data-egg-adjustment="'+e.adjustment+'" data-egg-distance="'+e.distance+'">'+
+   '<p class="egg-roll-label"><strong>Dado '+(i+1)+'</strong><span class="egg-roll-value">'+e.raw+' → '+eggFmtDex(e.dex)+'</span></p>'+
+   '<header><div class="encounter-icon">'+art(e.mon,true)+'</div><div><h3>'+eggFmtDex(e.dex)+' '+E(e.mon.name)+'</h3>'+types(e.mon.types)+'</div></header>'+
+   '<p class="small egg-change">'+E(adjustment)+'</p>'+
+   '<p class="small"><strong>Egg Groups:</strong> '+shortList(e.mon.eggGroup||e.mon.biology?.eggGroup)+'</p>'+
+   '<p class="small egg-match"><strong>Compatível por:</strong> '+E(e.groups.map(g=>eggGroupLabels.get(g)).join(" / "))+'</p>'+
+   '<button type="button" class="tagbutton egg-open" data-egg-open="'+E(e.mon.id)+'" aria-label="'+E("Abrir ficha de "+e.mon.name)+'">Abrir ficha</button></li>';
+ }).join("");
+}
+function initEggGroups(){
+ const options=eggGroupNames.map(name=>'<option value="'+E(n(name))+'">'+E(name)+'</option>').join("");
+ $("eggGroupOne").innerHTML='<option value="">Selecione um grupo</option>'+options;
+ $("eggGroupTwo").innerHTML='<option value="">Nenhum (opcional)</option>'+options;
+ for(const id of ["eggGroupOne","eggGroupTwo"])$(id).addEventListener("change",()=>updateEggContext());
+ $("eggForm").addEventListener("submit",ev=>{ev.preventDefault();showEggParents();});
+ $("eggResults").addEventListener("click",ev=>{
+  const b=ev.target.closest("button[data-egg-open]"),id=b?.dataset.eggOpen;
+  if(!id||!pBy.has(id))return;
+  setMode("pokemon",false);clear();displayList(false);pick(id,true);reveal();
+ });
+ updateEggContext();
+}
+
 function init(){
- initEncounter();
+ initEncounter();initEggGroups();
  $("habitat").innerHTML=habitatOptions();
  $("type").insertAdjacentHTML("beforeend",Object.entries(typePT).sort((a,b)=>a[1].localeCompare(b[1],"pt")).map(([k,v])=>'<option value="'+E(k)+'">'+E(v)+'</option>').join(""));
  $("movesList").innerHTML=ms.map(x=>x.name).sort().map(v=>'<option value="'+E(v)+'"></option>').join("");
  $("byProf").insertAdjacentHTML('beforeend',[...new Set([...ps.flatMap(profi),...ms.flatMap(profi)].map(n))].filter(Boolean).sort().map(v=>'<option value="'+E(v)+'">'+E(v.replace(/\b\w/g,m=>m.toUpperCase()))+'</option>').join(""));
  $("aboutContent").innerHTML='<p><strong>Pokémon Tabletop Adventures 3</strong>. Índice de consulta: não substitui os livros. A interface está em português e usa os nomes originais das regras em inglês.</p><p>'+source([{book:'Pokédex v1.6',page:6},{book:"Player’s Handbook v1.6.2",page:103},{book:"Player’s Handbook 2 v1.6.2"},{book:"Game Master’s Guide"}])+'</p><p>Os golpes iniciais são os que aparecem na ficha do Pokémon. Os treináveis vêm dos grupos da Pokédex, inclusive a lista universal Any. Assinaturas seguem as indicações por espécie e estágio. Um golpe pode aparecer por mais de um motivo.</p><p class="unofficial-notice"><strong>Projeto de fãs, sem fins comerciais.</strong> Feito para consulta na nossa mesa de Pokémon Tabletop Adventures 3. Não é um produto oficial nem tem afiliação com The Pokémon Company, Nintendo, Creatures ou GAME FREAK. Pokémon, seus personagens, marcas e imagens pertencem aos respectivos titulares. <span class="credit">Fonte dos sprites: <a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">PokéAPI Sprites</a>.</span></p><p>Os sprites são ilustrativos. Nenhum atributo ou golpe foi importado dos videogames. As equivalências de formas regionais foram conferidas com a <a href="https://bulbapedia.bulbagarden.net/wiki/Regional_form" target="_blank" rel="noopener noreferrer">lista da Bulbapedia</a> e os identificadores da PokéAPI.</p><p>Megas, G-Max, Z-Moves e opções de Tera seguem o Handbook 2; técnicas temporárias não são aprendizado permanente. As fichas especiais do Guia do Mestre não garantem captura nem acesso a poderes de encontro.</p><p>Aprender depende de como o golpe é obtido e de requisitos, inclusive anatomia e decisão do mestre. Condições ainda não verificadas aparecem separadas. O limite usual numa ficha de jogador é de seis golpes.</p><p>As páginas apontam às cópias públicas do PTA3 disponibilizadas pelo projeto. <a href="https://linktr.ee/PokemonTabletopAdventures3" target="_blank" rel="noopener noreferrer">Página de fontes do projeto</a>. A busca e as fichas ficam no arquivo e funcionam offline. Projeto não oficial para a mesa. Os números da Pokédex Nacional servem para localizar e ordenar, não para importar regras ou golpes.</p><p>O filtro Habitat agrupa os ambientes das fichas conforme a classificação da Pokédex (pp. 12–14). Outros nomes escritos nas fichas ficam em um grupo separado. Um Pokémon com mais de um habitat aparece em cada opção correspondente. '+source([{book:'Pokédex',page:12},{book:'Pokédex',page:13},{book:'Pokédex',page:14}],true)+'</p><p>Para Type: Null e Silvally, o Guia do Mestre (p. 160) também admite ataques que reduzam atributos temporariamente. Consulte a descrição do golpe quando o índice não listar essa via.</p>'+(meta.traitsNote?'<p class="small">'+E(meta.traitsNote)+'</p>':'')+(meta.effectNote?'<p class="small">'+E(meta.effectNote)+'</p>':'')+(meta.coverageNote?'<p class="small">'+E(meta.coverageNote)+'</p>':'');
  document.querySelectorAll(".about").forEach(b=>b.onclick=()=>$("about").showModal());
- $("tabPokemon").onclick=()=>setMode("pokemon");$("tabMoves").onclick=()=>setMode("moves");$("tabTypes").onclick=()=>setMode("chart");$("tabEncounter").onclick=()=>setMode("encounters");
+ $("tabPokemon").onclick=()=>setMode("pokemon");$("tabMoves").onclick=()=>setMode("moves");$("tabTypes").onclick=()=>setMode("chart");$("tabEncounter").onclick=()=>setMode("encounters");$("tabEggGroups").onclick=()=>setMode("eggGroups");
  $("typeView").addEventListener("click",typeAction);
  for(const id of ["q","type","rarityFilter","byMove","byProf","habitat","bookFilter","sort"]) $(id).addEventListener("input",()=>{page=0;displayList(true);});
  $("previous").onclick=()=>{page--;showPage();};$("next").onclick=()=>{page++;showPage();}; $("reset").onclick=()=>{clear();displayList(true);$("q").focus();};
@@ -632,8 +759,8 @@ function init(){
   if(b.dataset.compat&&mBy.has(b.dataset.compat)){setMode("pokemon",false);$("byMove").value=mBy.get(b.dataset.compat).name;page=0;displayList(true);}
  };
  $("detail").addEventListener("input",e=>{if(e.target.id==="filterLearn"){mvSearch=e.target.value;const x=$("learnRows");if(x)x.innerHTML=moveRows(pSel());}});
- addEventListener("hashchange",()=>{if(location.hash==="#encontros"){setMode("encounters",false);return;}if(location.hash.startsWith("#tipos")){setMode("chart",false);return;}const h=location.hash.match(/^#(pokemon|golpe)\/(.*)$/);if(!h)return;const a=h[1]==="golpe"?"moves":"pokemon";if((a==="moves"?mBy:pBy).has(h[2])){setMode(a,false);pick(h[2],false);reveal();}});
- state();if(mode==="encounters")return;if(mode==="chart"){renderChart();return;}displayList(false);displayDetail();reveal();
+ addEventListener("hashchange",()=>{if(location.hash==="#egg-groups"){setMode("eggGroups",false);return;}if(location.hash==="#encontros"){setMode("encounters",false);return;}if(location.hash.startsWith("#tipos")){setMode("chart",false);return;}const h=location.hash.match(/^#(pokemon|golpe)\/(.*)$/);if(!h)return;const a=h[1]==="golpe"?"moves":"pokemon";if((a==="moves"?mBy:pBy).has(h[2])){setMode(a,false);pick(h[2],false);reveal();}});
+ state();if(mode==="encounters"||mode==="eggGroups")return;if(mode==="chart"){renderChart();return;}displayList(false);displayDetail();reveal();
 }
 function reveal(){let where=list.findIndex(v=>v.id===(mode==="pokemon"?pID:mID));if(where<0)return;page=Math.floor(where/size);showPage();}
 function setMode(v,focus=true){
@@ -644,20 +771,21 @@ function setMode(v,focus=true){
  state();
  if(v==="chart"){renderChart();if(focus){hash();$("typeTitle").focus();}return;}
  if(v==="encounters"){if(focus){hash();$("encounterTitle").focus();}return;}
+ if(v==="eggGroups"){if(focus){hash();$("eggTitle").focus();}return;}
  displayList(false);displayDetail();
  if(focus){hash();$("q").focus();}
 }
 function state(){
- let p=mode==="pokemon", chart=mode==="chart", encounters=mode==="encounters", catalog=!chart&&!encounters;
- $("filters").hidden=!catalog;$("filters").classList.toggle("pokemon-filters",p);$("catalogView").hidden=!catalog;$("typeView").hidden=!chart;$("encounterView").hidden=!encounters;
- $("tabPokemon").setAttribute("aria-pressed",p);$("tabMoves").setAttribute("aria-pressed",mode==="moves");$("tabTypes").setAttribute("aria-pressed",chart);$("tabEncounter").setAttribute("aria-pressed",encounters);
+ let p=mode==="pokemon", chart=mode==="chart", encounters=mode==="encounters", eggs=mode==="eggGroups", catalog=!chart&&!encounters&&!eggs;
+ $("filters").hidden=!catalog;$("filters").classList.toggle("pokemon-filters",p);$("catalogView").hidden=!catalog;$("typeView").hidden=!chart;$("encounterView").hidden=!encounters;$("eggView").hidden=!eggs;
+ $("tabPokemon").setAttribute("aria-pressed",p);$("tabMoves").setAttribute("aria-pressed",mode==="moves");$("tabTypes").setAttribute("aria-pressed",chart);$("tabEncounter").setAttribute("aria-pressed",encounters);$("tabEggGroups").setAttribute("aria-pressed",eggs);
  if(!catalog)return;
  const prev=$("bookFilter").value;
  $("sort").innerHTML=sortOptions(p);$("sort").value=sortChoice[mode]||defaultSort[mode];
  $("bookFilter").innerHTML='<option value="">Todos</option>'+(p?'<option value="pokedex">Pokédex</option><option value="mega">Mega Evoluções</option><option value="gigantamax">Gigantamax</option><option value="gmg">Guia do Mestre</option>':'<option value="ordinary">Golpes de ficha e ensino</option><option value="special">Técnicas temporárias</option>'); if([...$("bookFilter").options].some(x=>x.value===prev))$("bookFilter").value=prev;document.querySelectorAll(".poke-filter").forEach(e=>e.hidden=!p);$("qlabel").textContent=p?"Buscar Pokémon":"Buscar golpe";$("q").placeholder=p?"Ex.: Bulbasaur":"Ex.: Solar Beam";
 }
 function clear(){for(const id of ["q","type","rarityFilter","byMove","byProf","habitat","bookFilter"])$(id).value="";page=0;}
-function hash(){const h=mode==="encounters"?"#encontros":mode==="chart"?"#tipos":"#"+(mode==="pokemon"?"pokemon/"+pID:"golpe/"+mID);if(location.hash!==h)try{history.replaceState(null,"",h);}catch{}}
+function hash(){const h=mode==="eggGroups"?"#egg-groups":mode==="encounters"?"#encontros":mode==="chart"?"#tipos":"#"+(mode==="pokemon"?"pokemon/"+pID:"golpe/"+mID);if(location.hash!==h)try{history.replaceState(null,"",h);}catch{}}
 function pick(id,focus){
  setID(id);tab="ficha";subset="all";mvSearch="";learnOrder={key:null,dir:1};hash();
  document.querySelectorAll("[data-id]").forEach(el=>el.setAttribute("aria-current",el.dataset.id===id));displayDetail();
