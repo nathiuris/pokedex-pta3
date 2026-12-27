@@ -24,7 +24,7 @@
  .move-effect small{display:block;color:var(--dim)}.effect-note{margin-bottom:6px}
  .move-table .effect-cell{min-width:195px;max-width:310px;line-height:1.45}
  .effect-summary{white-space:pre-line;display:block}.effect-caution{color:var(--dim)}
- .move-table th:nth-child(6){min-width:195px}.move-table{min-width:620px}.foot .unofficial-notice{border-top:1px solid var(--line);margin:12px 0 0;padding-top:12px;max-width:76ch;line-height:1.55}.unofficial-notice strong{color:var(--text)}.unofficial-notice .credit{white-space:normal}.art img.sprite{width:100%;height:100%;max-width:120px;max-height:120px;object-fit:contain}
+ .move-table th:nth-child(7){min-width:195px}.move-table{min-width:620px}.foot .unofficial-notice{border-top:1px solid var(--line);margin:12px 0 0;padding-top:12px;max-width:76ch;line-height:1.55}.unofficial-notice strong{color:var(--text)}.unofficial-notice .credit{white-space:normal}.art img.sprite{width:100%;height:100%;max-width:120px;max-height:120px;object-fit:contain}
 .art .sprite-gallery{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:1px;align-content:center;align-items:center;padding:4px}
 .art .sprite-gallery .gallery-item{display:grid;place-items:center;min-width:0;min-height:0}.art .sprite-gallery img{display:block;width:100%;max-width:42px;height:auto;aspect-ratio:1;max-height:42px;object-fit:contain;image-rendering:pixelated}.sprite-note{margin:8px 0 0;max-width:56ch}
 @media(max-width:430px){.art .sprite-gallery{padding:2px;gap:0}.art .sprite-gallery img{max-height:31px}}
@@ -118,7 +118,7 @@
  #listing .moves-row .name{min-width:0}
  #listing .moves-row .types{justify-self:end}
 }
-</style><style>.move-table{min-width:735px}.move-table th:nth-child(6),.move-table .effect-cell{min-width:185px}.move-table td:first-child{min-width:100px}.move-table th:nth-child(3),.move-table td.move-category{white-space:nowrap}.move-table .learn-sort{display:inline-flex;align-items:center;gap:.28em;white-space:nowrap;background:none;border:0;padding:5px 0;color:inherit;font:inherit;text-align:left;cursor:pointer}.move-table .learn-sort:hover,.move-table th[aria-sort] .learn-sort{color:var(--text,#fff)}.learn-sort:focus-visible{outline:2px solid currentColor;outline-offset:2px}.learn-sort .sort-mark{font-size:.75em;opacity:.7}.move-table th[aria-sort] .sort-mark{opacity:1}</style>
+</style><style>.move-table{min-width:850px}.move-table th:nth-child(7),.move-table .effect-cell{min-width:185px}.move-table td:first-child{min-width:100px}.move-table th:nth-child(4),.move-table td.move-range{min-width:116px}.move-table td.move-range{overflow-wrap:normal}.move-table th:nth-child(3),.move-table td.move-category{white-space:nowrap}.move-table .learn-sort{display:inline-flex;align-items:center;gap:.28em;white-space:nowrap;background:none;border:0;padding:5px 0;color:inherit;font:inherit;text-align:left;cursor:pointer}.move-table .learn-sort:hover,.move-table th[aria-sort] .learn-sort{color:var(--text,#fff)}.learn-sort:focus-visible{outline:2px solid currentColor;outline-offset:2px}.learn-sort .sort-mark{font-size:.75em;opacity:.7}.move-table th[aria-sort] .sort-mark{opacity:1}</style>
 </head><body>
 <header class="top"><div class="wrap"><div class="mark" aria-hidden="true">3</div><div class="brand"><small>GUIA DE MESA · PTA3</small><h1>Pokédex - Pokémon Tabletop Adventures 3</h1></div><aside><span class="quiet data-label">Offline</span><button class="quiet about" type="button">Fontes</button></aside></div></header>
 <main class="wrap">
@@ -792,7 +792,7 @@ function effectPanel(m,compact=false){const a=m.effectInfo||{},text=getMoveEffec
  if(compact)return '<span class="effect-summary'+(incomplete?' effect-caution':'')+'">'+E(text)+'</span>';
  return '<section class="move-effect'+(incomplete?' effect-caution':'')+'"><h3>Efeito do golpe</h3><p>'+E(text)+'</p>'+note+(s?'<small>Fonte do efeito: '+source(s,true)+'</small>':"")+'</section>';
 }
-const learnColumns=[["name","Nome"],["type","Tipo"],["category","Categoria"],["damage","Dano"],["frequency","Usos"],["effect","Descrição"],["origin","Origem / condição"]];
+const learnColumns=[["name","Nome"],["type","Tipo"],["category","Categoria"],["range","Range"],["damage","Dano"],["frequency","Usos"],["effect","Descrição"],["origin","Origem / condição"]];
 const learnCollator=new Intl.Collator("pt-BR",{numeric:true,sensitivity:"base"});
 let learnOrder={key:null,dir:1};
 function shortCategory(m){
@@ -815,7 +815,7 @@ function originSortText(e){
   e.method.has("condition")?"Com condição "+e.conditionalGroups.join(" · "):"",e.method.has("transform")?"Técnica temporária":"",...e.notes].filter(Boolean).join(" · ");
 }
 function learnValue(e,m,k){
- switch(k){case "name":return m.name;case "type":return typePT[n(m.type)]||m.type||null;case "category":return m.category?shortCategory(m):null;case "damage":return diceMean(m.damage);case "frequency":return freqNumber(m.frequency);case "effect":return getMoveEffect(m);case "origin":return originSortText(e)||null;}
+ switch(k){case "name":return m.name;case "type":return typePT[n(m.type)]||m.type||null;case "category":return m.category?shortCategory(m):null;case "range":return m.range?m.range.trim().replace(/\s*\(\s*/g,"(").replace(/(\d)\s+ft\b/g,"$1ft"):null;case "damage":return diceMean(m.damage);case "frequency":return freqNumber(m.frequency);case "effect":return getMoveEffect(m);case "origin":return originSortText(e)||null;}
 }
 function orderedMoves(rows){
  const {key,dir}=learnOrder;if(!key)return rows;
@@ -844,10 +844,10 @@ function moveRows(p){
  const rows=movesBy.get(p.id).filter(x=>(subset==="all"||x.method.has(subset))&&has(mBy.get(x.id).name,n(mvSearch)));
  return orderedMoves(rows).map(e=>{
   const x=mBy.get(e.id);
-  return '<tr><td><button type="button" class="move-name" data-mov="'+E(x.id)+'">'+E(x.name)+'</button></td><td>'+types(x.type?[x.type]:[])+'</td><td class="move-category" title="'+E(x.category?cat(x.category):'Categoria não informada')+'">'+E(shortCategory(x))+'</td><td>'+fmt(x.damage)+'</td><td>'+fmt(x.frequency)+'</td><td class="effect-cell">'+effectPanel(x,true)+'</td><td>'+
+  return '<tr><td><button type="button" class="move-name" data-mov="'+E(x.id)+'">'+E(x.name)+'</button></td><td>'+types(x.type?[x.type]:[])+'</td><td class="move-category" title="'+E(x.category?cat(x.category):'Categoria não informada')+'">'+E(shortCategory(x))+'</td><td class="move-range">'+fmt(x.range)+'</td><td>'+fmt(x.damage)+'</td><td>'+fmt(x.frequency)+'</td><td class="effect-cell">'+effectPanel(x,true)+'</td><td>'+
   (e.method.has("initial")?chip("Da ficha","green"):"")+(e.method.has("signature")?chip("Assinatura","amber"):"")+(e.method.has("prof")?originTags(e.groups,x):"")+(e.method.has("condition")?chip("Com condição","amber")+originTags(e.conditionalGroups,x,true):"")+(e.method.has("transform")?chip("Técnica temporária","amber"):"")+
   (e.notes.length?'<small style="display:block">'+E(e.notes.join(" · "))+(e.source?' · '+source(e.source,true):'')+'</small>':'')+'</td></tr>';
- }).join("")||'<tr><td colspan="7" class="small">Nenhum golpe nesta seleção.</td></tr>';
+ }).join("")||'<tr><td colspan="8" class="small">Nenhum golpe nesta seleção.</td></tr>';
 }
 function showMove(m){
  const s=m.source||m.sources, req=m.requirements||m.restrictions||m.conditions, props=profi(m);
