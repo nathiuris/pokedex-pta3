@@ -125,7 +125,7 @@
 <div class="filters" id="filters">
 <div class="filter"><label for="q" id="qlabel">Buscar Pokémon</label><input id="q" type="search" placeholder="Ex.: Bulbasaur" autocomplete="off"></div>
 <div class="filter"><label for="type">Tipo</label><select id="type"><option value="">Todos os tipos</option></select></div>
-<div class="filter poke-filter"><label for="rarityFilter">Raridade</label><select id="rarityFilter"><option value="">Todas as raridades</option><option value="Common">● Comum</option><option value="Uncommon">◆ Incomum</option><option value="Rare">★ Raro</option><option value="unclassified">Sem classificação</option></select></div>
+<div class="filter poke-filter"><label for="rarityFilter">Raridade</label><select id="rarityFilter"><option value="">Todas as raridades</option><option value="classified">Todas com raridade definida</option><option value="Common">● Comum</option><option value="Uncommon">◆ Incomum</option><option value="Rare">★ Raro</option><option value="unclassified">Sem classificação</option></select></div>
 <div class="filter poke-filter"><label for="byMove">Pode aprender</label><input id="byMove" list="movesList" placeholder="Ex.: Solar Beam" autocomplete="off"><datalist id="movesList"></datalist></div>
 <div class="filter"><label for="byProf">Proficiência</label><select id="byProf"><option value="">Todas</option></select></div>
 <div class="filter poke-filter"><label for="habitat">Habitat</label><select id="habitat"><option value="">Todos os habitats</option></select></div>
@@ -640,6 +640,7 @@ function pick(id,focus){
 }
 function rarityMatches(p,rarity){
  if(!rarity)return true;
+ if(rarity==="classified")return Object.hasOwn(encounterRarities,p.rarity);
  if(rarity==="unclassified")return !Object.hasOwn(encounterRarities,p.rarity);
  return p.rarity===rarity;
 }
